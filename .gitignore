@@ -17,5 +17,7 @@ npm-debug.log*
 .idea/
 
 # Build
-dist/
-build/
+assets/css/output.css
+
+# Package lock
+package-lock.json

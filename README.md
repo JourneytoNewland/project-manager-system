@@ -71,7 +71,7 @@
 
 ## 🚀 快速开始
 
-### 方式 1: 直接使用(推荐)
+### 方式 1: 使用预构建版本(推荐)
 
 1. **下载项目**
    ```bash
@@ -79,11 +79,17 @@
    cd project-manager-system
    ```
 
-2. **打开应用**
+2. **安装依赖并构建**
+   ```bash
+   npm install
+   npm run build
+   ```
+
+3. **打开应用**
    - 直接在浏览器中打开 `index.html`
    - 或使用 Live Server 扩展
 
-3. **开始使用**
+4. **开始使用**
    - 创建项目和任务
    - 导入 Excel 数据(可选)
    - 查看甘特图可视化
@@ -178,12 +184,15 @@ npx http-server -p 8000
 ## 🛠️ 技术栈
 
 - **前端框架**: 原生 HTML5 + JavaScript (ES6+)
-- **样式框架**: Tailwind CSS (CDN)
-- **图标库**: Lucide Icons
+- **样式框架**: Tailwind CSS (本地构建)
+- **图标库**: Lucide Icons (本地化)
 - **图表渲染**: HTML5 Canvas
-- **数据处理**: SheetJS (XLSX)
+- **数据处理**: SheetJS/XLSX (本地化)
 - **数据持久化**: LocalStorage
 - **字体**: Google Fonts (Space Grotesk, Outfit, Noto Sans SC)
+- **包管理**: NPM
+
+**本地化说明**: 所有依赖已通过 NPM 安装到 `node_modules/`,无外部 CDN 依赖。
 
 ---
 
@@ -191,21 +200,35 @@ npx http-server -p 8000
 
 ```
 project-manager-system/
-├── index.html          # 主 HTML 文件 (306 行)
+├── index.html          # 主 HTML 文件
 ├── css/
-│   └── styles.css      # 样式文件 (574 行)
+│   ├── styles.css      # Tailwind CSS 入口
+│   └── custom.css      # 自定义样式系统 (颜色、动画、组件)
 ├── js/
 │   └── app.js          # JavaScript 逻辑 (861 行)
+├── assets/
+│   └── css/
+│       └── output.css  # 构建生成的 Tailwind CSS
+├── node_modules/       # NPM 依赖包
+├── package.json        # 项目配置
+├── tailwind.config.js  # Tailwind 配置
 ├── README.md           # 项目文档
 └── .gitignore          # Git 忽略配置
 ```
 
-**模块化架构**: CSS、JavaScript 和 HTML 分离,便于维护和扩展。
+**模块化架构**: CSS、JavaScript 和 HTML 分离,使用 NPM 管理依赖。
 
 ### 文件说明
-- **index.html** - 页面结构和布局
-- **css/styles.css** - 完整样式系统(颜色、动画、组件样式)
+- **index.html** - 页面结构和布局,引用本地资源
+- **css/styles.css** - Tailwind CSS 入口文件
+- **css/custom.css** - 自定义样式系统(颜色变量、动画、玻璃态卡片等)
 - **js/app.js** - 业务逻辑、数据管理、甘特图渲染、Excel 处理
+- **assets/css/output.css** - 构建生成的 Tailwind CSS (运行 `npm run build` 生成)
+
+### NPM 脚本
+- `npm install` - 安装所有依赖
+- `npm run build` - 构建 Tailwind CSS
+- `npm run watch` - 监听模式,自动重新构建
 
 ---
 
@@ -221,6 +244,7 @@ project-manager-system/
 - [x] LocalStorage 持久化
 - [x] 高分辨率 Canvas 渲染
 - [x] CSS/JS/HTML 模块化分离
+- [x] 外链资源本地化(零 CDN 依赖)
 
 ### 计划中 🚧
 
