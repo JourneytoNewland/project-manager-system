@@ -191,13 +191,21 @@ npx http-server -p 8000
 
 ```
 project-manager-system/
-├── index.html          # 主应用文件
+├── index.html          # 主 HTML 文件 (306 行)
+├── css/
+│   └── styles.css      # 样式文件 (574 行)
+├── js/
+│   └── app.js          # JavaScript 逻辑 (861 行)
 ├── README.md           # 项目文档
-├── .gitignore          # Git 忽略配置
-└── LICENSE             # 开源协议
+└── .gitignore          # Git 忽略配置
 ```
 
-**单文件架构**: 所有功能集成在单个 HTML 文件中,便于部署和使用。
+**模块化架构**: CSS、JavaScript 和 HTML 分离,便于维护和扩展。
+
+### 文件说明
+- **index.html** - 页面结构和布局
+- **css/styles.css** - 完整样式系统(颜色、动画、组件样式)
+- **js/app.js** - 业务逻辑、数据管理、甘特图渲染、Excel 处理
 
 ---
 
@@ -212,6 +220,7 @@ project-manager-system/
 - [x] 响应式设计
 - [x] LocalStorage 持久化
 - [x] 高分辨率 Canvas 渲染
+- [x] CSS/JS/HTML 模块化分离
 
 ### 计划中 🚧
 
