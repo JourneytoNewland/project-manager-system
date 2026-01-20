@@ -344,6 +344,12 @@ project-manager-system/
 
 ---
 
+## 📋 更新日志
+
+查看详细的版本更新记录: [CHANGELOG.md](CHANGELOG.md)
+
+---
+
 ## 📧 联系方式
 
 - 项目主页: [GitHub Repository](https://github.com/your-username/project-manager-system)
