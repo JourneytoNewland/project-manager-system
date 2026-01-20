@@ -1,0 +1,279 @@
+# 项目管理系统 (Project Management System)
+
+<div align="center">
+
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Status](https://img.shields.io/badge/status-active-success)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+**一个现代化的项目进度管理与可视化系统**
+
+功能完备 · 界面精美 · 实时可视化 · Excel 导入导出
+
+</div>
+
+---
+
+## ✨ 功能特性
+
+### 📊 核心功能
+
+- **项目与任务管理**
+  - 创建、编辑、删除项目和任务
+  - 任务状态跟踪(待办/进行中/已完成)
+  - 优先级管理(高/中/低)
+  - 进度百分比追踪(0-100%)
+  - 团队成员分配
+
+- **甘特图可视化**
+  - 📅 日/周/月三种视图模式
+  - 实时渲染任务时间线
+  - 进度条可视化
+  - 今日指示线
+  - 周末高亮显示
+  - 高分辨率 Canvas 渲染
+
+- **数据指标面板**
+  - 项目总数统计
+  - 任务总数统计
+  - 完成率计算
+  - 进行中任务数
+  - 团队规模统计
+  - 支持全局/项目视图切换
+
+- **Excel 导入导出**
+  - 一键导入项目数据
+  - 模板下载
+  - 测试数据下载
+  - 数据预览与验证
+  - 导出为 Excel 格式
+
+### 🎨 设计特点
+
+- **现代化 UI 设计**
+  - 浅色主题 (#F0F4F8 背景)
+  - 紫色渐变强调色 (#6366F1 → #8B5CF6)
+  - 玻璃态卡片效果 (Glass Morphism)
+  - 流畅过渡动画
+
+- **精致字体系统**
+  - **Space Grotesk** - 标题和数字(几何现代感)
+  - **Outfit** - UI 文本(清晰易读)
+  - **Noto Sans SC** - 中文支持
+
+- **交互体验**
+  - 悬停提升效果
+  - 错位动画延迟
+  - 实时筛选搜索
+  - 响应式布局
+
+---
+
+## 🚀 快速开始
+
+### 方式 1: 直接使用(推荐)
+
+1. **下载项目**
+   ```bash
+   git clone https://github.com/your-username/project-manager-system.git
+   cd project-manager-system
+   ```
+
+2. **打开应用**
+   - 直接在浏览器中打开 `index.html`
+   - 或使用 Live Server 扩展
+
+3. **开始使用**
+   - 创建项目和任务
+   - 导入 Excel 数据(可选)
+   - 查看甘特图可视化
+
+### 方式 2: 本地服务器
+
+```bash
+# 使用 Python 3
+python -m http.server 8000
+
+# 使用 Node.js (需要安装 http-server)
+npx http-server -p 8000
+```
+
+然后访问: `http://localhost:8000`
+
+---
+
+## 📖 使用指南
+
+### 创建项目
+
+1. 点击左上角 **"新建项目"** 按钮
+2. 填写项目名称和分类
+3. 选择项目颜色
+4. 点击确认
+
+### 添加任务
+
+1. 选择目标项目
+2. 点击中间面板的 **"+ 添加任务"** 按钮
+3. 填写任务信息:
+   - 任务名称
+   - 开始/结束日期
+   - 负责人
+   - 优先级
+   - 初始进度
+4. 点击确认
+
+### Excel 导入格式
+
+**必需列**:
+- `项目名称` - 项目名称
+- `任务名称` - 任务名称
+- `开始日期` - 格式: YYYY-MM-DD
+- `结束日期` - 格式: YYYY-MM-DD
+- `负责人` - 团队成员姓名
+- `状态` - 待办/进行中/已完成
+- `优先级` - 高/中/低
+- `进度` - 0-100 数字
+- `分类` - 项目分类
+
+**示例**:
+
+| 项目名称 | 任务名称 | 开始日期 | 结束日期 | 负责人 | 状态 | 优先级 | 进度 | 分类 |
+|---------|---------|---------|---------|-------|------|-------|------|------|
+| 电商平台重构 | 需求分析 | 2025-01-20 | 2025-01-25 | 张三 | 进行中 | 高 | 60 | 研发 |
+| 移动端开发 | UI 设计 | 2025-01-22 | 2025-01-28 | 李四 | 待办 | 中 | 0 | 设计 |
+
+**步骤**:
+1. 点击 **"导入"** → **"下载模板"**
+2. 填写数据
+3. 点击 **"选择文件"** 上传
+4. 预览并确认导入
+
+### 甘特图视图
+
+- **日视图**: 显示单日任务详情
+- **周视图**: 显示 7 天时间线
+- **月视图**: 显示完整项目周期
+
+**操作**:
+- 悬停查看任务详情
+- 点击右上角切换视图模式
+- 滚动查看不同时间段
+
+### 指标面板
+
+**指标说明**:
+- **项目总数**: 当前范围内的项目数量(全部项目或选中项目)
+- **任务总数**: 所有任务数量(含已完成)
+- **完成率**: 已完成任务 / 总任务 × 100%
+- **进行中**: 状态为"进行中"的任务数量
+- **团队规模**: 参与任务的成员总数
+
+**视图切换**:
+- 点击项目: 显示该项目指标
+- 点击刷新按钮: 显示全部项目指标
+
+---
+
+## 🛠️ 技术栈
+
+- **前端框架**: 原生 HTML5 + JavaScript (ES6+)
+- **样式框架**: Tailwind CSS (CDN)
+- **图标库**: Lucide Icons
+- **图表渲染**: HTML5 Canvas
+- **数据处理**: SheetJS (XLSX)
+- **数据持久化**: LocalStorage
+- **字体**: Google Fonts (Space Grotesk, Outfit, Noto Sans SC)
+
+---
+
+## 📁 项目结构
+
+```
+project-manager-system/
+├── index.html          # 主应用文件
+├── README.md           # 项目文档
+├── .gitignore          # Git 忽略配置
+└── LICENSE             # 开源协议
+```
+
+**单文件架构**: 所有功能集成在单个 HTML 文件中,便于部署和使用。
+
+---
+
+## 🎯 开发路线图
+
+### 已完成 ✅
+
+- [x] 项目与任务 CRUD
+- [x] 甘特图可视化(日/周/月视图)
+- [x] Excel 导入导出
+- [x] 数据指标面板(项目联动)
+- [x] 响应式设计
+- [x] LocalStorage 持久化
+- [x] 高分辨率 Canvas 渲染
+
+### 计划中 🚧
+
+- [ ] 任务拖拽调整时间
+- [ ] 甘特图导出为图片
+- [ ] 项目模板系统
+- [ ] 多语言支持(英文)
+- [ ] 暗色主题切换
+- [ ] 云端同步功能
+- [ ] 团队协作功能
+
+---
+
+## 🌐 浏览器支持
+
+- ✅ Chrome 90+
+- ✅ Firefox 88+
+- ✅ Safari 14+
+- ✅ Edge 90+
+
+---
+
+## 🤝 贡献指南
+
+欢迎贡献代码、报告 Bug 或提出新功能建议!
+
+1. Fork 本仓库
+2. 创建功能分支 (`git checkout -b feature/AmazingFeature`)
+3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
+4. 推送到分支 (`git push origin feature/AmazingFeature`)
+5. 开启 Pull Request
+
+---
+
+## 📝 许可证
+
+本项目采用 MIT 许可证 - 详见 [LICENSE](LICENSE) 文件
+
+---
+
+## 📧 联系方式
+
+- 项目主页: [GitHub Repository](https://github.com/your-username/project-manager-system)
+- 问题反馈: [Issues](https://github.com/your-username/project-manager-system/issues)
+
+---
+
+## 🎉 致谢
+
+感谢以下开源项目:
+
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Lucide Icons](https://lucide.dev/)
+- [SheetJS](https://sheetjs.com/)
+- [Google Fonts](https://fonts.google.com/)
+
+---
+
+<div align="center">
+
+**⭐ 如果这个项目对你有帮助,请给个 Star!**
+
+Made with ❤️ by Project Manager System
+
+</div>

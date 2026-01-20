@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目管理系统 - Project Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+
+        /* ===== 颜色系统 - 浅色主题 ===== */
+        :root {
+            --bg-primary: #F0F4F8;
+            --bg-secondary: #FFFFFF;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --bg-card-hover: rgba(255, 255, 255, 1);
+
+            --accent-primary: #6366F1;
+            --accent-secondary: #8B5CF6;
+            --accent-glow: rgba(99, 102, 241, 0.2);
+
+            --warning: #F59E0B;
+            --warning-glow: rgba(245, 158, 11, 0.2);
+
+            --success: #10B981;
+            --error: #EF4444;
+            --info: #3B82F6;
+
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+
+            --border: rgba(0, 0, 0, 0.08);
+            --divider: rgba(0, 0, 0, 0.04);
+
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08), 0 8px 32px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.12), 0 24px 64px rgba(0, 0, 0, 0.06);
+            --shadow-glow: 0 0 40px var(--accent-glow);
+
+            --transition-fast: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', 'Outfit', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            letter-spacing: -0.01em;
+        }
+
+        /* ===== 高级动画系统 ===== */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -100% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px var(--accent-glow);
+            }
+            50% {
+                box-shadow: 0 0 40px var(--accent-glow);
+            }
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .animate-slide-in-left {
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        .animate-slide-in-right {
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        .animate-scale-in {
+            animation: scaleIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===== 交错动画延迟 ===== */
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        .stagger-4 { animation-delay: 0.4s; }
+
+        /* ===== 玻璃态卡片 - 增强 ===== */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            opacity: 0;
+            transition: opacity var(--transition-base);
+        }
+
+        .glass-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-primary);
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        /* ===== 渐变文字 ===== */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== 按钮样式 ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            color: var(--bg-primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 32px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-icon {
+            padding: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+        }
+
+        /* ===== 输入框样式 ===== */
+        .input {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all var(--transition-base);
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.1);
+        }
+
+        .input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* ===== 滚动条样式 ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ===== 状态标签 ===== */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-todo {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-in-progress {
+            background: rgba(0, 176, 255, 0.15);
+            color: var(--info);
+            border: 1px solid rgba(0, 176, 255, 0.3);
+        }
+
+        .status-done {
+            background: rgba(0, 230, 118, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+        }
+
+        /* ===== 优先级指示器 ===== */
+        .priority-high {
+            color: var(--error);
+        }
+
+        .priority-medium {
+            color: var(--warning);
+        }
+
+        .priority-low {
+            color: var(--text-muted);
+        }
+
+        /* ===== 头像 ===== */
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            color: var(--bg-primary);
+        }
+
+        /* ===== 模态框 ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-base);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: all var(--transition-base);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        /* ===== 进度条 ===== */
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            border-radius: 4px;
+            transition: width var(--transition-base);
+        }
+
+        /* ===== 动画 ===== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ===== 项目卡片 ===== */
+        .project-card {
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .project-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateX(4px);
+        }
+
+        .project-card.active {
+            border-color: var(--accent-primary);
+            background: rgba(0, 245, 212, 0.05);
+        }
+
+        /* ===== 任务卡片 ===== */
+        .task-card {
+            padding: 20px;
+            margin-bottom: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ===== 甘特图容器 ===== */
+        .gantt-container {
+            position: relative;
+            height: 600px;
+            overflow: hidden;
+        }
+
+        .gantt-timeline {
+            position: relative;
+            height: 100%;
+            overflow-x: auto;
+        }
+
+        /* ===== 提示框 ===== */
+        .tooltip {
+            position: absolute;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            z-index: 100;
+            pointer-events: none;
+            box-shadow: var(--shadow-lg);
+            max-width: 250px;
+        }
+
+        /* ===== 加载动画 ===== */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== 指标卡片 - 顶部展示 ===== */
+        .metrics-panel {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .metric-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .metric-card.active {
+            border-color: var(--accent-primary);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+        }
+
+        .metric-card .metric-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .metric-card .metric-value {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .metric-card .metric-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        /* 口径提示 */
+        .metric-tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            color: var(--accent-primary);
+            font-size: 14px;
+        }
+
+        .metric-tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-primary);
+            color: var(--bg-secondary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 100;
+            margin-bottom: 8px;
+        }
+
+        /* ===== 搜索框 ===== */
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding-left: 44px;
+            width: 100%;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="mx-4 mt-4">
+        <div class="glass-card px-6 py-4 animate-slide-up">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <i data-lucide="layout-dashboard" class="w-8 h-8 text-[var(--accent-primary)]"></i>
+                    <h1 class="text-2xl font-bold gradient-text">夜未央 - 项目管理系统</h1>
+                    <span class="text-sm text-[var(--text-muted)]" id="currentScope">全部项目</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="search-box w-64">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <input type="text" class="input" placeholder="搜索任务..." id="searchInput">
+                    </div>
+                    <button class="btn btn-secondary" onclick="downloadTemplate()">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        模板
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadTestData()">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        测试数据
+                    </button>
+                    <button class="btn btn-secondary" onclick="showImportModal()">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        导入 Excel
+                    </button>
+                    <button class="btn btn-primary" onclick="showAddProjectModal()">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        新建项目
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 指标面板 -->
+        <div class="metrics-panel animate-slide-up" style="animation-delay: 0.1s;">
+            <div class="metric-card">
+                <div class="metric-label">
+                    <i data-lucide="folder" class="w-4 h-4"></i>
+                    项目总数
+                    <span class="metric-tooltip" data-tooltip="当前范围内的项目总数">ⓘ</span>
+                </div>
+                <div class="metric-value" id="metricProjects">0</div>
+                <div class="metric-desc">活跃项目数量</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">
+                    <i data-lucide="tasks" class="w-4 h-4"></i>
+                    任务总数
+                    <span class="metric-tooltip" data-tooltip="所有任务(含已完成)">ⓘ</span>
+                </div>
+                <div class="metric-value" id="metricTasks">0</div>
+                <div class="metric-desc">计划任务数量</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">
+                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                    完成率
+                    <span class="metric-tooltip" data-tooltip="已完成任务 / 总任务 × 100%">ⓘ</span>
+                </div>
+                <div class="metric-value" id="metricCompletion">0%</div>
+                <div class="metric-desc">整体进度</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    进行中
+                    <span class="metric-tooltip" data-tooltip="状态为进行中的任务">ⓘ</span>
+                </div>
+                <div class="metric-value" id="metricInProgress">0</div>
+                <div class="metric-desc">正在执行</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    团队规模
+                    <span class="metric-tooltip" data-tooltip="参与任务的成员数">ⓘ</span>
+                </div>
+                <div class="metric-value" id="metricMembers">0</div>
+                <div class="metric-desc">活跃成员</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="grid grid-cols-1 lg:grid-cols-4 gap-4 p-4" style="height: calc(100vh - 280px);">
+        <!-- 左栏: 项目列表 -->
+        <aside class="glass-card p-4 overflow-y-auto animate-slide-in-left stagger-1">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold flex items-center gap-2">
+                    <i data-lucide="folder" class="w-5 h-5"></i>
+                    项目列表
+                </h2>
+                <button class="btn-icon text-sm" onclick="selectProject(null)" title="显示全部">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- 筛选器 -->
+            <div class="mb-4">
+                <div class="flex flex-wrap gap-2">
+                    <button class="btn-secondary text-xs px-3 py-1" onclick="filterProjects('all')">全部</button>
+                    <button class="btn-secondary text-xs px-3 py-1" onclick="filterProjects('active')">进行中</button>
+                    <button class="btn-secondary text-xs px-3 py-1" onclick="filterProjects('completed')">已完成</button>
+                </div>
+            </div>
+
+            <!-- 项目列表 -->
+            <div id="projectList" class="space-y-2">
+                <!-- 动态生成项目卡片 -->
+            </div>
+        </aside>
+
+        <!-- 中栏: 任务管理 -->
+        <section class="glass-card p-6 overflow-y-auto lg:col-span-1 animate-slide-up stagger-2">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg font-semibold flex items-center gap-2">
+                    <i data-lucide="tasks" class="w-5 h-5"></i>
+                    <span id="taskListTitle">任务列表</span>
+                </h2>
+                <button class="btn btn-primary btn-icon" onclick="showAddTaskModal()">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- 任务列表 -->
+            <div id="taskList" class="space-y-4">
+                <!-- 动态生成任务卡片 -->
+            </div>
+        </section>
+
+        <!-- 右栏: 甘特图 -->
+        <section class="glass-card p-6 overflow-hidden lg:col-span-2 animate-slide-in-right stagger-3">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg font-semibold flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                    甘特图
+                </h2>
+                <div class="flex gap-2">
+                    <button class="btn-secondary text-xs px-3 py-1" onclick="changeGanttView('day')">日</button>
+                    <button class="btn-secondary text-xs px-3 py-1" onclick="changeGanttView('week')">周</button>
+                    <button class="btn-secondary text-xs px-3 py-1" onclick="changeGanttView('month')">月</button>
+                </div>
+            </div>
+
+            <!-- 甘特图容器 -->
+            <div class="gantt-container">
+                <canvas id="ganttChart"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <!-- 添加项目模态框 -->
+    <div class="modal-overlay" id="addProjectModal">
+        <div class="modal">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold">新建项目</h3>
+                <button class="btn-icon" onclick="closeModal('addProjectModal')">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="projectForm" onsubmit="handleProjectSubmit(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">项目名称</label>
+                        <input type="text" class="input w-full" name="projectName" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">项目分类</label>
+                        <select class="input w-full" name="category">
+                            <option value="研发">研发</option>
+                            <option value="设计">设计</option>
+                            <option value="测试">测试</option>
+                            <option value="运维">运维</option>
+                            <option value="市场">市场</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">项目颜色</label>
+                        <input type="color" class="input w-full h-12" name="color" value="#00F5D4">
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" class="btn btn-secondary flex-1" onclick="closeModal('addProjectModal')">取消</button>
+                    <button type="submit" class="btn btn-primary flex-1">创建项目</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加任务模态框 -->
+    <div class="modal-overlay" id="addTaskModal">
+        <div class="modal">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold">添加任务</h3>
+                <button class="btn-icon" onclick="closeModal('addTaskModal')">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="taskForm" onsubmit="handleTaskSubmit(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">任务名称</label>
+                        <input type="text" class="input w-full" name="taskName" required>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">开始日期</label>
+                            <input type="date" class="input w-full" name="startDate" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">结束日期</label>
+                            <input type="date" class="input w-full" name="endDate" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">负责人</label>
+                        <select class="input w-full" name="assignee">
+                            <option value="张三">张三</option>
+                            <option value="李四">李四</option>
+                            <option value="王五">王五</option>
+                            <option value="赵六">赵六</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">优先级</label>
+                            <select class="input w-full" name="priority">
+                                <option value="high">高</option>
+                                <option value="medium">中</option>
+                                <option value="low">低</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">状态</label>
+                            <select class="input w-full" name="status">
+                                <option value="todo">待办</option>
+                                <option value="in-progress">进行中</option>
+                                <option value="done">已完成</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">进度 (%)</label>
+                        <input type="number" class="input w-full" name="progress" min="0" max="100" value="0">
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-6">
+                    <button type="button" class="btn btn-secondary flex-1" onclick="closeModal('addTaskModal')">取消</button>
+                    <button type="submit" class="btn btn-primary flex-1">添加任务</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Excel 导入模态框 -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold">导入 Excel</h3>
+                <button class="btn-icon" onclick="closeModal('importModal')">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">选择 Excel 文件</label>
+                    <input type="file" class="input w-full" accept=".xlsx,.xls" id="excelFile" onchange="handleFileSelect(event)">
+                </div>
+                <div class="text-sm text-[var(--text-muted)]">
+                    <p class="mb-2"><strong>Excel 格式要求:</strong></p>
+                    <p>项目名称 | 任务名称 | 开始日期 | 结束日期 | 负责人 | 状态 | 优先级 | 进度 | 分类</p>
+                </div>
+                <div id="importPreview" class="hidden">
+                    <h4 class="font-medium mb-2">预览 (前 10 条)</h4>
+                    <div class="max-h-64 overflow-y-auto glass-card p-4">
+                        <pre id="previewContent" class="text-sm"></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button type="button" class="btn btn-secondary flex-1" onclick="closeModal('importModal')">取消</button>
+                <button type="button" class="btn btn-primary flex-1" onclick="confirmImport()" id="confirmImportBtn" disabled>确认导入</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== 数据模型 =====
+        let appData = {
+            projects: [
+                {
+                    id: 'p1',
+                    name: '电商平台重构',
+                    category: '研发',
+                    color: '#6366F1',
+                    tasks: [
+                        {
+                            id: 't1',
+                            projectId: 'p1',
+                            name: '需求分析',
+                            status: 'done',
+                            startDate: '2025-01-15',
+                            endDate: '2025-01-18',
+                            assignee: '张三',
+                            priority: 'high',
+                            progress: 100
+                        },
+                        {
+                            id: 't2',
+                            projectId: 'p1',
+                            name: 'UI 设计',
+                            status: 'in-progress',
+                            startDate: '2025-01-19',
+                            endDate: '2025-01-25',
+                            assignee: '李四',
+                            priority: 'high',
+                            progress: 40
+                        },
+                        {
+                            id: 't3',
+                            projectId: 'p1',
+                            name: '前端开发',
+                            status: 'todo',
+                            startDate: '2025-01-26',
+                            endDate: '2025-02-05',
+                            assignee: '王五',
+                            priority: 'high',
+                            progress: 0
+                        }
+                    ]
+                },
+                {
+                    id: 'p2',
+                    name: '移动端适配',
+                    category: '研发',
+                    color: '#8B5CF6',
+                    tasks: [
+                        {
+                            id: 't4',
+                            projectId: 'p2',
+                            name: '响应式布局设计',
+                            status: 'in-progress',
+                            startDate: '2025-01-20',
+                            endDate: '2025-01-28',
+                            assignee: '赵六',
+                            priority: 'medium',
+                            progress: 60
+                        }
+                    ]
+                }
+            ],
+            teamMembers: ['张三', '李四', '王五', '赵六'],
+            categories: ['研发', '设计', '测试', '运维', '市场'],
+            filters: {
+                category: 'all',
+                status: 'all',
+                assignee: 'all'
+            },
+            selectedProjectId: null,
+            ganttView: 'week'
+        };
+
+        let importedData = null;
+
+        // ===== 初始化 =====
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadFromLocalStorage();
+            renderProjects();
+            renderTasks();
+            renderGanttChart();
+            updateMetrics();
+        });
+
+        // ===== LocalStorage 持久化 =====
+        function saveToLocalStorage() {
+            localStorage.setItem('projectManagerData', JSON.stringify(appData));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('projectManagerData');
+            if (saved) {
+                appData = JSON.parse(saved);
+            }
+        }
+
+        // ===== 渲染项目列表 =====
+        function renderProjects() {
+            const container = document.getElementById('projectList');
+            const filteredProjects = filterProjectsList();
+
+            container.innerHTML = filteredProjects.map(project => `
+                <div class="glass-card project-card ${appData.selectedProjectId === project.id ? 'active' : ''}"
+                     onclick="selectProject('${project.id}')">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-3 h-3 rounded-full" style="background: ${project.color}"></div>
+                        <h3 class="font-semibold">${project.name}</h3>
+                    </div>
+                    <div class="flex items-center justify-between text-sm text-[var(--text-muted)]">
+                        <span>${project.tasks.length} 个任务</span>
+                        <span>${project.category}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterProjectsList() {
+            let filtered = appData.projects;
+            const filter = appData.filters.status;
+
+            if (filter === 'active') {
+                filtered = filtered.filter(p => p.tasks.some(t => t.status !== 'done'));
+            } else if (filter === 'completed') {
+                filtered = filtered.filter(p => p.tasks.every(t => t.status === 'done'));
+            }
+
+            return filtered;
+        }
+
+        function selectProject(projectId) {
+            appData.selectedProjectId = projectId;
+            renderProjects();
+            renderTasks();
+            renderGanttChart();
+            updateMetrics();
+        }
+
+        function filterProjects(filter) {
+            appData.filters.status = filter;
+            renderProjects();
+        }
+
+        // ===== 渲染任务列表 =====
+        function renderTasks() {
+            const container = document.getElementById('taskList');
+            const project = appData.projects.find(p => p.id === appData.selectedProjectId);
+
+            if (!project) {
+                container.innerHTML = '<p class="text-[var(--text-muted)] text-center">请选择一个项目</p>';
+                return;
+            }
+
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredTasks = project.tasks.filter(t =>
+                t.name.toLowerCase().includes(searchTerm)
+            );
+
+            container.innerHTML = filteredTasks.map(task => `
+                <div class="glass-card task-card">
+                    <div class="flex items-start justify-between mb-3">
+                        <h4 class="font-semibold text-lg">${task.name}</h4>
+                        <div class="flex gap-2">
+                            <button class="btn-icon text-sm" onclick="editTask('${task.id}')">
+                                <i data-lucide="edit-2" class="w-4 h-4"></i>
+                            </button>
+                            <button class="btn-icon text-sm text-[var(--error)]" onclick="deleteTask('${task.id}')">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="status-badge status-${task.status}">
+                            ${getStatusText(task.status)}
+                        </span>
+                        <span class="priority-${task.priority}">
+                            ${getPriorityIcon(task.priority)}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-4 text-sm text-[var(--text-muted)] mb-3">
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="calendar" class="w-4 h-4"></i>
+                            ${formatDate(task.startDate)} - ${formatDate(task.endDate)}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="avatar">${task.assignee.substring(0, 2)}</div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm">${task.assignee}</span>
+                                <span class="text-sm font-semibold">${task.progress}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${task.progress}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // ===== 甘特图渲染 - 增强版 =====
+        function renderGanttChart() {
+            const canvas = document.getElementById('ganttChart');
+            const ctx = canvas.getContext('2d');
+            const container = canvas.parentElement;
+
+            // 设置高分辨率
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            ctx.scale(dpr, dpr);
+
+            ctx.clearRect(0, 0, rect.width, rect.height);
+
+            const project = appData.projects.find(p => p.id === appData.selectedProjectId);
+            if (!project || project.tasks.length === 0) {
+                ctx.fillStyle = '#9CA3AF';
+                ctx.font = '500 16px Space Grotesk';
+                ctx.textAlign = 'center';
+                ctx.fillText('请选择项目查看甘特图', rect.width / 2, rect.height / 2);
+                return;
+            }
+
+            const tasks = project.tasks;
+            const headerHeight = 60;
+            const taskRowHeight = 60;
+            const taskNameWidth = 180;
+            const chartWidth = rect.width - taskNameWidth - 40;
+
+            // 根据视图模式计算日期范围
+            let minDate, maxDate, daysToShow;
+            const dates = tasks.flatMap(t => [new Date(t.startDate), new Date(t.endDate)]);
+            const taskMinDate = new Date(Math.min(...dates));
+            const taskMaxDate = new Date(Math.max(...dates));
+
+            switch(appData.ganttView) {
+                case 'day':
+                    minDate = new Date(taskMinDate);
+                    maxDate = new Date(taskMinDate);
+                    maxDate.setDate(maxDate.getDate() + 1);
+                    daysToShow = 1;
+                    break;
+                case 'week':
+                    minDate = new Date(taskMinDate);
+                    maxDate = new Date(taskMinDate);
+                    maxDate.setDate(maxDate.getDate() + 7);
+                    daysToShow = 7;
+                    break;
+                case 'month':
+                default:
+                    minDate = new Date(taskMinDate);
+                    minDate.setDate(minDate.getDate() - 3);
+                    maxDate = new Date(taskMaxDate);
+                    maxDate.setDate(maxDate.getDate() + 3);
+                    daysToShow = Math.max(14, getDaysDiff(minDate, maxDate) + 1);
+                    break;
+            }
+
+            const dayWidth = chartWidth / daysToShow;
+
+            // 绘制背景渐变
+            const bgGradient = ctx.createLinearGradient(0, 0, 0, rect.height);
+            bgGradient.addColorStop(0, 'rgba(99, 102, 241, 0.02)');
+            bgGradient.addColorStop(1, 'rgba(139, 92, 246, 0.02)');
+            ctx.fillStyle = bgGradient;
+            ctx.fillRect(0, 0, rect.width, rect.height);
+
+            // 绘制网格和日期
+            ctx.font = '500 13px Space Grotesk';
+            for (let i = 0; i <= daysToShow; i++) {
+                const date = new Date(minDate);
+                date.setDate(date.getDate() + i);
+                const x = taskNameWidth + 20 + i * dayWidth;
+
+                // 绘制竖线
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x, headerHeight);
+                ctx.lineTo(x, rect.height);
+                ctx.stroke();
+
+                // 绘制日期
+                const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+                ctx.fillStyle = isWeekend ? '#EF4444' : '#6B7280';
+                ctx.textAlign = 'center';
+
+                if (appData.ganttView === 'day') {
+                    ctx.fillText(`${date.getMonth() + 1}月${date.getDate()}日`, x + dayWidth / 2, 30);
+                    ctx.font = '400 11px Space Grotesk';
+                    ctx.fillText(['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()], x + dayWidth / 2, 48);
+                    ctx.font = '500 13px Space Grotesk';
+                } else if (appData.ganttView === 'week') {
+                    ctx.fillText(`${date.getMonth() + 1}/${date.getDate()}`, x + dayWidth / 2, 35);
+                } else {
+                    if (i % 2 === 0) {
+                        ctx.fillText(`${date.getMonth() + 1}/${date.getDate()}`, x + dayWidth / 2, 35);
+                    }
+                }
+            }
+
+            // 绘制今日线
+            const today = new Date();
+            if (today >= minDate && today <= maxDate) {
+                const todayX = taskNameWidth + 20 + getDaysDiff(minDate, today) * dayWidth + dayWidth / 2;
+                ctx.strokeStyle = '#EF4444';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(todayX, headerHeight);
+                ctx.lineTo(todayX, rect.height);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 今日标记
+                ctx.fillStyle = '#EF4444';
+                ctx.font = '600 11px Space Grotesk';
+                ctx.textAlign = 'center';
+                ctx.fillText('今日', todayX, headerHeight - 10);
+            }
+
+            // 绘制任务行
+            tasks.forEach((task, index) => {
+                const y = headerHeight + index * taskRowHeight + 15;
+                const startDate = new Date(task.startDate);
+                const endDate = new Date(task.endDate);
+                const x = taskNameWidth + 20 + getDaysDiff(minDate, startDate) * dayWidth;
+                const width = Math.max(dayWidth * 0.8, getDaysDiff(startDate, endDate) * dayWidth + dayWidth * 0.8);
+
+                // 绘制任务名称(左侧)
+                ctx.fillStyle = '#1F2937';
+                ctx.font = '600 14px Space Grotesk';
+                ctx.textAlign = 'left';
+                ctx.fillText(task.name, 20, y + 20);
+
+                // 绘制状态标签
+                const statusColors = {
+                    'todo': '#F59E0B',
+                    'in-progress': '#3B82F6',
+                    'done': '#10B981'
+                };
+                const statusText = {
+                    'todo': '待办',
+                    'in-progress': '进行中',
+                    'done': '完成'
+                };
+
+                ctx.fillStyle = statusColors[task.status] + '20';
+                roundRect(ctx, 20, y + 30, 50, 18, 4);
+                ctx.fillStyle = statusColors[task.status];
+                ctx.font = '500 11px Space Grotesk';
+                ctx.fillText(statusText[task.status], 25, y + 43);
+
+                // 绘制任务条阴影
+                ctx.shadowColor = project.color + '40';
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetY = 4;
+
+                // 绘制任务条背景
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.03)';
+                roundRect(ctx, x, y + 8, width, 34, 8);
+
+                // 绘制任务条进度
+                const progressGradient = ctx.createLinearGradient(x, y, x + width, y);
+                progressGradient.addColorStop(0, project.color);
+                progressGradient.addColorStop(1, adjustColor(project.color, -30));
+                ctx.fillStyle = progressGradient;
+                roundRect(ctx, x, y + 8, width * (task.progress / 100), 34, 8);
+
+                // 重置阴影
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetY = 0;
+
+                // 绘制任务条边框
+                ctx.strokeStyle = project.color;
+                ctx.lineWidth = 2;
+                roundRectStroke(ctx, x, y + 8, width, 34, 8);
+
+                // 绘制进度文字
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '600 12px Space Grotesk';
+                ctx.textAlign = 'center';
+                if (width > 40) {
+                    ctx.fillText(`${task.progress}%`, x + width * (task.progress / 100) / 2, y + 29);
+                }
+
+                // 绘制日期范围
+                ctx.fillStyle = '#6B7280';
+                ctx.font = '400 11px Space Grotesk';
+                ctx.textAlign = 'left';
+                const dateStr = `${formatDate(task.startDate)} - ${formatDate(task.endDate)}`;
+                ctx.fillText(dateStr, x + width + 10, y + 29);
+            });
+        }
+
+        // Canvas 辅助函数
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function roundRectStroke(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+            ctx.stroke();
+        }
+
+        function getDaysDiff(date1, date2) {
+            return Math.floor((date2 - date1) / (1000 * 60 * 60 * 24));
+        }
+
+        function adjustColor(color, amount) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+            const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+            const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+            return `#${(1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1)}`;
+        }
+
+        function changeGanttView(view) {
+            appData.ganttView = view;
+            renderGanttChart();
+        }
+
+        // ===== 更新指标 - 联动项目 =====
+        function updateMetrics() {
+            let projects, tasks;
+
+            if (appData.selectedProjectId) {
+                // 选中项目:显示该项目指标
+                const project = appData.projects.find(p => p.id === appData.selectedProjectId);
+                if (!project) return;
+                projects = [project];
+                tasks = project.tasks;
+                document.getElementById('currentScope').textContent = project.name;
+                document.getElementById('taskListTitle').textContent = `${project.name} - 任务列表`;
+            } else {
+                // 全部项目:显示全局指标
+                projects = appData.projects;
+                tasks = appData.projects.flatMap(p => p.tasks);
+                document.getElementById('currentScope').textContent = '全部项目';
+                document.getElementById('taskListTitle').textContent = '任务列表';
+            }
+
+            const totalProjects = projects.length;
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(t => t.status === 'done').length;
+            const inProgressTasks = tasks.filter(t => t.status === 'in-progress').length;
+            const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            const uniqueMembers = [...new Set(tasks.map(t => t.assignee))].length;
+
+            // 更新指标数字
+            document.getElementById('metricProjects').textContent = totalProjects;
+            document.getElementById('metricTasks').textContent = totalTasks;
+            document.getElementById('metricCompletion').textContent = completionRate + '%';
+            document.getElementById('metricInProgress').textContent = inProgressTasks;
+            document.getElementById('metricMembers').textContent = uniqueMembers;
+        }
+
+        // ===== 模态框操作 =====
+        function showAddProjectModal() {
+            document.getElementById('addProjectModal').classList.add('active');
+        }
+
+        function showAddTaskModal() {
+            if (!appData.selectedProjectId) {
+                alert('请先选择一个项目');
+                return;
+            }
+            document.getElementById('addTaskModal').classList.add('active');
+        }
+
+        function showImportModal() {
+            document.getElementById('importModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // ===== 表单处理 =====
+        function handleProjectSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const project = {
+                id: 'p' + Date.now(),
+                name: form.projectName.value,
+                category: form.category.value,
+                color: form.color.value,
+                tasks: []
+            };
+
+            appData.projects.push(project);
+            saveToLocalStorage();
+            renderProjects();
+            updateMetrics();
+            closeModal('addProjectModal');
+            form.reset();
+        }
+
+        function handleTaskSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const project = appData.projects.find(p => p.id === appData.selectedProjectId);
+
+            if (!project) return;
+
+            const task = {
+                id: 't' + Date.now(),
+                projectId: project.id,
+                name: form.taskName.value,
+                startDate: form.startDate.value,
+                endDate: form.endDate.value,
+                assignee: form.assignee.value,
+                priority: form.priority.value,
+                status: form.status.value,
+                progress: parseInt(form.progress.value)
+            };
+
+            project.tasks.push(task);
+            saveToLocalStorage();
+            renderProjects();
+            renderTasks();
+            renderGanttChart();
+            updateMetrics();
+            closeModal('addTaskModal');
+            form.reset();
+        }
+
+        function deleteTask(taskId) {
+            if (!confirm('确定要删除这个任务吗?')) return;
+
+            const project = appData.projects.find(p => p.id === appData.selectedProjectId);
+            if (!project) return;
+
+            project.tasks = project.tasks.filter(t => t.id !== taskId);
+            saveToLocalStorage();
+            renderProjects();
+            renderTasks();
+            renderGanttChart();
+            updateMetrics();
+        }
+
+        // ===== Excel 导入 =====
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+                    importedData = parseExcelData(jsonData);
+                    showImportPreview(importedData);
+                    document.getElementById('confirmImportBtn').disabled = false;
+                } catch (error) {
+                    alert('Excel 解析失败: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function parseExcelData(jsonData) {
+            const projectsMap = new Map();
+
+            jsonData.forEach(row => {
+                const projectName = row['项目名称'];
+                const taskName = row['任务名称'];
+                const startDate = row['开始日期'];
+                const endDate = row['结束日期'];
+                const assignee = row['负责人'] || '未分配';
+                const status = mapStatus(row['状态']);
+                const priority = mapPriority(row['优先级']);
+                const progress = parseInt(row['进度']) || 0;
+                const category = row['分类'] || '研发';
+
+                if (!projectName || !taskName || !startDate || !endDate) return;
+
+                if (!projectsMap.has(projectName)) {
+                    projectsMap.set(projectName, {
+                        id: 'p' + Date.now() + Math.random(),
+                        name: projectName,
+                        category: category,
+                        color: getRandomColor(),
+                        tasks: []
+                    });
+                }
+
+                const project = projectsMap.get(projectName);
+                project.tasks.push({
+                    id: 't' + Date.now() + Math.random(),
+                    projectId: project.id,
+                    name: taskName,
+                    startDate: formatDateForExcel(startDate),
+                    endDate: formatDateForExcel(endDate),
+                    assignee: assignee,
+                    status: status,
+                    priority: priority,
+                    progress: progress
+                });
+            });
+
+            return Array.from(projectsMap.values());
+        }
+
+        function mapStatus(status) {
+            const statusMap = {
+                '待办': 'todo',
+                '进行中': 'in-progress',
+                '已完成': 'done'
+            };
+            return statusMap[status] || 'todo';
+        }
+
+        function mapPriority(priority) {
+            const priorityMap = {
+                '高': 'high',
+                '中': 'medium',
+                '低': 'low'
+            };
+            return priorityMap[priority] || 'medium';
+        }
+
+        function formatDateForExcel(date) {
+            if (typeof date === 'number') {
+                const d = new Date((date - 25569) * 86400 * 1000);
+                return d.toISOString().split('T')[0];
+            }
+            return date;
+        }
+
+        function showImportPreview(data) {
+            const preview = document.getElementById('importPreview');
+            const content = document.getElementById('previewContent');
+            preview.classList.remove('hidden');
+            content.textContent = JSON.stringify(data.slice(0, 10), null, 2);
+        }
+
+        function confirmImport() {
+            if (!importedData) return;
+
+            appData.projects.push(...importedData);
+            saveToLocalStorage();
+            renderProjects();
+            renderTasks();
+            renderGanttChart();
+            updateMetrics();
+            closeModal('importModal');
+            alert(`成功导入 ${importedData.length} 个项目!`);
+            importedData = null;
+        }
+
+        function getRandomColor() {
+            const colors = ['#6366F1', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#EF4444'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // ===== 辅助函数 =====
+        function getStatusText(status) {
+            const statusMap = {
+                'todo': '待办',
+                'in-progress': '进行中',
+                'done': '已完成'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getPriorityIcon(priority) {
+            const iconMap = {
+                'high': '🔴',
+                'medium': '🟡',
+                'low': '🟢'
+            };
+            return iconMap[priority] || '';
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+        }
+
+        // ===== 搜索功能 =====
+        document.getElementById('searchInput').addEventListener('input', renderTasks);
+
+        // ===== 下载 Excel 模板 =====
+        function downloadTemplate() {
+            const template = [
+                {
+                    '项目名称': '示例项目',
+                    '任务名称': '示例任务',
+                    '开始日期': '2025-01-20',
+                    '结束日期': '2025-01-25',
+                    '负责人': '张三',
+                    '状态': '待办',
+                    '优先级': '高',
+                    '进度': 0,
+                    '分类': '研发'
+                }
+            ];
+
+            const ws = XLSX.utils.json_to_sheet(template);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '模板');
+            XLSX.writeFile(wb, '项目管理系统模板.xlsx');
+        }
+
+        // ===== 下载测试数据 =====
+        function downloadTestData() {
+            const testData = [
+                {
+                    '项目名称': '电商平台重构',
+                    '任务名称': '需求分析',
+                    '开始日期': '2025-01-15',
+                    '结束日期': '2025-01-18',
+                    '负责人': '张三',
+                    '状态': '已完成',
+                    '优先级': '高',
+                    '进度': 100,
+                    '分类': '研发'
+                },
+                {
+                    '项目名称': '电商平台重构',
+                    '任务名称': 'UI 设计',
+                    '开始日期': '2025-01-19',
+                    '结束日期': '2025-01-25',
+                    '负责人': '李四',
+                    '状态': '进行中',
+                    '优先级': '高',
+                    '进度': 40,
+                    '分类': '研发'
+                },
+                {
+                    '项目名称': '电商平台重构',
+                    '任务名称': '前端开发',
+                    '开始日期': '2025-01-26',
+                    '结束日期': '2025-02-05',
+                    '负责人': '王五',
+                    '状态': '待办',
+                    '优先级': '高',
+                    '进度': 0,
+                    '分类': '研发'
+                },
+                {
+                    '项目名称': '电商平台重构',
+                    '任务名称': '后端开发',
+                    '开始日期': '2025-01-26',
+                    '结束日期': '2025-02-08',
+                    '负责人': '赵六',
+                    '状态': '待办',
+                    '优先级': '高',
+                    '进度': 0,
+                    '分类': '研发'
+                },
+                {
+                    '项目名称': '电商平台重构',
+                    '任务名称': '测试',
+                    '开始_date': '2025-02-06',
+                    '结束日期': '2025-02-10',
+                    '负责人': '张三',
+                    '状态': '待办',
+                    '优先级': '中',
+                    '进度': 0,
+                    '分类': '测试'
+                },
+                {
+                    '项目名称': '移动端适配',
+                    '任务名称': '响应式布局设计',
+                    '开始日期': '2025-01-20',
+                    '结束日期': '2025-01-28',
+                    '负责人': '李四',
+                    '状态': '进行中',
+                    '优先级': '中',
+                    '进度': 60,
+                    '分类': '研发'
+                },
+                {
+                    '项目名称': '移动端适配',
+                    '任务名称': '移动端测试',
+                    '开始日期': '2025-01-29',
+                    '结束日期': '2025-02-03',
+                    '负责人': '王五',
+                    '状态': '待办',
+                    '优先级': '低',
+                    '进度': 0,
+                    '分类': '测试'
+                },
+                {
+                    '项目名称': '数据库优化',
+                    '任务名称': '索引优化',
+                    '开始日期': '2025-01-22',
+                    '结束日期': '2025-01-26',
+                    '负责人': '赵六',
+                    '状态': '进行中',
+                    '优先级': '中',
+                    '进度': 30,
+                    '分类': '运维'
+                },
+                {
+                    '项目名称': '数据库优化',
+                    '任务名称': '性能监控',
+                    '开始日期': '2025-01-27',
+                    '结束日期': '2025-01-31',
+                    '负责人': '张三',
+                    '状态': '待办',
+                    '优先级': '低',
+                    '进度': 0,
+                    '分类': '运维'
+                },
+                {
+                    '项目名称': '市场推广',
+                    '任务名称': '社交媒体营销',
+                    '开始日期': '2025-01-18',
+                    '结束日期': '2025-02-15',
+                    '负责人': '李四',
+                    '状态': '进行中',
+                    '优先级': '中',
+                    '进度': 25,
+                    '分类': '市场'
+                }
+            ];
+
+            const ws = XLSX.utils.json_to_sheet(testData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '测试数据');
+            XLSX.writeFile(wb, '项目管理系统测试数据.xlsx');
+        }
+
+        // ===== 窗口大小调整 =====
+        window.addEventListener('resize', renderGanttChart);
+    </script>
+</body>
+</html>
