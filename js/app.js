@@ -105,13 +105,16 @@ function renderProjects() {
     container.innerHTML = filteredProjects.map(project => `
         <div class="glass-card project-card ${appData.selectedProjectId === project.id ? 'active' : ''}"
              onclick="selectProject('${project.id}')">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-3 h-3 rounded-full" style="background: ${project.color}"></div>
-                <h3 class="font-semibold">${project.name}</h3>
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-3 h-3 rounded-full" style="background: ${project.color}; box-shadow: 0 0 8px ${project.color}80"></div>
+                <h3 class="font-semibold text-base">${project.name}</h3>
             </div>
             <div class="flex items-center justify-between text-sm text-[var(--text-muted)]">
-                <span>${project.tasks.length} 个任务</span>
-                <span>${project.category}</span>
+                <span class="flex items-center gap-1">
+                    <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                    ${project.tasks.length} 个任务
+                </span>
+                <span class="px-2 py-0.5 rounded-full" style="background: ${project.color}20; color: ${project.color}">${project.category}</span>
             </div>
         </div>
     `).join('');
@@ -160,39 +163,39 @@ function renderTasks() {
 
     container.innerHTML = filteredTasks.map(task => `
         <div class="glass-card task-card">
-            <div class="flex items-start justify-between mb-3">
-                <h4 class="font-semibold text-lg">${task.name}</h4>
+            <div class="flex items-start justify-between mb-4">
+                <h4 class="font-semibold text-lg flex-1 pr-4">${task.name}</h4>
                 <div class="flex gap-2">
-                    <button class="btn-icon text-sm" onclick="editTask('${task.id}')">
+                    <button class="btn-icon text-sm hover:bg-white/50" onclick="editTask('${task.id}')">
                         <i data-lucide="edit-2" class="w-4 h-4"></i>
                     </button>
-                    <button class="btn-icon text-sm text-[var(--error)]" onclick="deleteTask('${task.id}')">
+                    <button class="btn-icon text-sm text-[var(--error)] hover:bg-red-50" onclick="deleteTask('${task.id}')">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
-            <div class="flex items-center gap-3 mb-3">
+            <div class="flex items-center gap-2 mb-4">
                 <span class="status-badge status-${task.status}">
                     ${getStatusText(task.status)}
                 </span>
-                <span class="priority-${task.priority}">
+                <span class="priority-${task.priority} text-xs font-medium">
                     ${getPriorityIcon(task.priority)}
                 </span>
             </div>
-            <div class="flex items-center gap-4 text-sm text-[var(--text-muted)] mb-3">
-                <span class="flex items-center gap-1">
+            <div class="flex items-center gap-4 text-sm text-[var(--text-muted)] mb-4 py-2 px-3 rounded-lg bg-gray-50/50">
+                <span class="flex items-center gap-2">
                     <i data-lucide="calendar" class="w-4 h-4"></i>
                     ${formatDate(task.startDate)} - ${formatDate(task.endDate)}
                 </span>
             </div>
-            <div class="flex items-center gap-3">
-                <div class="avatar">${task.assignee.substring(0, 2)}</div>
+            <div class="flex items-center gap-4">
+                <div class="avatar w-10 h-10">${task.assignee.substring(0, 2)}</div>
                 <div class="flex-1">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-sm">${task.assignee}</span>
-                        <span class="text-sm font-semibold">${task.progress}%</span>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-[var(--text-secondary)]">${task.assignee}</span>
+                        <span class="text-sm font-bold gradient-text">${task.progress}%</span>
                     </div>
-                    <div class="progress-bar">
+                    <div class="progress-bar h-2">
                         <div class="progress-fill" style="width: ${task.progress}%"></div>
                     </div>
                 </div>
