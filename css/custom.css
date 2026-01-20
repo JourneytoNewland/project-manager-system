@@ -572,3 +572,557 @@ body {
     transform: translateY(-50%);
     color: var(--text-muted);
 }
+
+/* ===== 响应式布局 ===== */
+
+/* 大屏幕优化 (≥1400px) */
+@media (min-width: 1400px) {
+    .metrics-panel {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 20px;
+    }
+
+    .metric-card .metric-value {
+        font-size: 42px;
+    }
+}
+
+/* 中等屏幕 (1024px - 1399px) */
+@media (max-width: 1399px) and (min-width: 1024px) {
+    .metrics-panel {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+    }
+
+    .metric-card {
+        padding: 16px;
+    }
+
+    .metric-card .metric-value {
+        font-size: 28px;
+    }
+
+    .metric-card .metric-label {
+        font-size: 11px;
+    }
+}
+
+/* 平板横屏 (768px - 1023px) */
+@media (max-width: 1023px) and (min-width: 768px) {
+    .metrics-panel {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    header {
+        margin: 8px;
+    }
+
+    .glass-card {
+        border-radius: 16px;
+    }
+
+    /* 搜索框缩小 */
+    .search-box {
+        width: 48px !important;
+    }
+
+    .search-box input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+        width: 200px;
+        right: 0;
+        top: 0;
+    }
+
+    .search-box:hover input,
+    .search-box input:focus {
+        opacity: 1;
+        pointer-events: auto;
+        position: absolute;
+        right: 0;
+        top: 0;
+        background: var(--bg-secondary);
+    }
+
+    /* 按钮文字隐藏，只显示图标 */
+    .btn:not(.btn-icon) {
+        padding: 10px;
+    }
+
+    .btn:not(.btn-icon) span,
+    .btn:not(.btn-icon)::text {
+        display: none;
+    }
+
+    .gantt-container {
+        height: 450px;
+    }
+}
+
+/* 平板竖屏 (576px - 767px) */
+@media (max-width: 767px) and (min-width: 576px) {
+    body {
+        font-size: 14px;
+    }
+
+    header {
+        margin: 8px;
+    }
+
+    .metrics-panel {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .metric-card {
+        padding: 16px;
+    }
+
+    .metric-card .metric-value {
+        font-size: 32px;
+    }
+
+    /* 顶部导航堆叠 */
+    header .glass-card {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    header .flex {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    /* 搜索框和按钮堆叠 */
+    .search-box {
+        width: 100% !important;
+        order: 1;
+    }
+
+    .search-box input {
+        opacity: 1;
+        pointer-events: auto;
+        position: static;
+    }
+
+    .btn:not(.btn-icon) {
+        flex: 1 1 auto;
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+
+    /* 主内容区改为单列 */
+    main {
+        grid-template-columns: 1fr !important;
+        height: auto !important;
+    }
+
+    main aside,
+    main section {
+        order: 2;
+    }
+
+    /* 甘特图放到最前面 */
+    main section.lg\\:col-span-2 {
+        order: 1;
+        min-height: 350px;
+    }
+
+    .gantt-container {
+        height: 350px;
+    }
+
+    /* 模态框响应式 */
+    .modal {
+        width: 95%;
+        max-height: 90vh;
+        padding: 24px;
+    }
+}
+
+/* 手机大屏 (414px - 575px) */
+@media (max-width: 575px) and (min-width: 414px) {
+    body {
+        font-size: 14px;
+    }
+
+    header {
+        margin: 4px;
+    }
+
+    .glass-card {
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    /* 指标面板单行2列 */
+    .metrics-panel {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .metric-card {
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .metric-card .metric-label {
+        font-size: 10px;
+        gap: 4px;
+    }
+
+    .metric-card .metric-value {
+        font-size: 24px;
+    }
+
+    .metric-card .metric-desc {
+        font-size: 10px;
+    }
+
+    .metric-tooltip {
+        display: none;
+    }
+
+    /* 顶部标题 */
+    h1 {
+        font-size: 18px !important;
+    }
+
+    /* 搜索框全宽 */
+    .search-box {
+        width: 100% !important;
+        margin-bottom: 8px;
+    }
+
+    .search-box input {
+        padding: 10px 12px 10px 40px;
+        font-size: 14px;
+    }
+
+    /* 按钮组 */
+    .btn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .btn-icon {
+        width: 36px;
+        height: 36px;
+        padding: 8px;
+    }
+
+    /* 主内容区单列 */
+    main {
+        grid-template-columns: 1fr !important;
+        padding: 8px !important;
+        height: auto !important;
+    }
+
+    aside,
+    section {
+        border-radius: 12px;
+        padding: 12px !important;
+    }
+
+    aside {
+        order: 1;
+        max-height: 250px;
+    }
+
+    section.lg\\:col-span-1 {
+        order: 2;
+        max-height: 400px;
+    }
+
+    section.lg\\:col-span-2 {
+        order: 3;
+        min-height: 300px;
+    }
+
+    .gantt-container {
+        height: 300px;
+    }
+
+    /* 模态框 */
+    .modal {
+        width: 95%;
+        max-height: 90vh;
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    .modal h3 {
+        font-size: 18px;
+    }
+
+    /* 表单输入 */
+    .input {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .grid-cols-2 {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+/* 手机小屏 (≤413px) */
+@media (max-width: 413px) {
+    :root {
+        /* 调整字体大小 */
+        font-size: 13px;
+    }
+
+    body {
+        font-size: 13px;
+    }
+
+    header {
+        margin: 4px;
+    }
+
+    .glass-card {
+        border-radius: 10px;
+        padding: 8px;
+    }
+
+    /* 指标面板单列 */
+    .metrics-panel {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .metric-card {
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    .metric-card .metric-label {
+        font-size: 9px;
+        gap: 3px;
+    }
+
+    .metric-card .metric-value {
+        font-size: 20px;
+    }
+
+    .metric-card .metric-desc {
+        font-size: 9px;
+    }
+
+    .metric-tooltip {
+        display: none;
+    }
+
+    /* 顶部导航 */
+    h1 {
+        font-size: 16px !important;
+    }
+
+    .flex {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* 按钮组 */
+    .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .btn-icon {
+        width: 32px;
+        height: 32px;
+        padding: 6px;
+    }
+
+    /* 搜索框 */
+    .search-box {
+        width: 100% !important;
+    }
+
+    .search-box input {
+        padding: 8px 10px 8px 36px;
+        font-size: 13px;
+    }
+
+    .search-box i {
+        left: 10px;
+        font-size: 14px;
+    }
+
+    /* 主内容 */
+    main {
+        grid-template-columns: 1fr !important;
+        padding: 6px !important;
+        gap: 8px !important;
+        height: auto !important;
+    }
+
+    aside,
+    section {
+        border-radius: 10px;
+        padding: 10px !important;
+    }
+
+    h2 {
+        font-size: 16px;
+    }
+
+    /* 甘特图 */
+    .gantt-container {
+        height: 250px;
+    }
+
+    /* 项目和任务卡片 */
+    .project-card,
+    .task-card {
+        padding: 12px;
+        margin-bottom: 8px;
+    }
+
+    /* 模态框 */
+    .modal {
+        width: 98%;
+        max-height: 95vh;
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .modal h3 {
+        font-size: 16px;
+        margin-bottom: 16px;
+    }
+
+    .modal .space-y-4 > * + * {
+        margin-top: 12px;
+    }
+
+    /* 表单 */
+    .input {
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .grid-cols-2 {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    label {
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+
+    /* Lucide图标 */
+    i[data-lucide] {
+        width: 16px !important;
+        height: 16px !important;
+    }
+
+    .w-5 {
+        width: 18px !important;
+    }
+
+    .h-5 {
+        height: 18px !important;
+    }
+
+    .w-8 {
+        width: 24px !important;
+    }
+
+    .h-8 {
+        height: 24px !important;
+    }
+}
+
+/* 触摸优化 */
+@media (hover: none) and (pointer: coarse) {
+    /* 增大触摸目标 */
+    .btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .project-card,
+    .task-card {
+        min-height: 44px;
+    }
+
+    /* 移除悬停效果，使用active */
+    .glass-card:hover {
+        transform: none;
+    }
+
+    .glass-card:active {
+        transform: scale(0.98);
+        opacity: 0.9;
+    }
+
+    .btn:active {
+        transform: scale(0.95);
+    }
+
+    /* 禁用不必要的过渡 */
+    * {
+        transition-duration: 150ms !important;
+    }
+}
+
+/* 横屏模式优化 */
+@media (orientation: landscape) and (max-height: 600px) {
+    header {
+        margin: 4px;
+    }
+
+    .glass-card {
+        padding: 8px 16px;
+    }
+
+    .metrics-panel {
+        margin-bottom: 8px;
+    }
+
+    .metric-card {
+        padding: 12px;
+    }
+
+    .metric-card .metric-value {
+        font-size: 24px;
+    }
+
+    main {
+        height: calc(100vh - 180px) !important;
+    }
+
+    .gantt-container {
+        height: 300px;
+    }
+}
+
+/* 打印样式 */
+@media print {
+    .btn,
+    .search-box,
+    .modal-overlay {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
+
+    .glass-card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+}
